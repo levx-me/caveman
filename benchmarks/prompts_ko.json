@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "prompts": [
+    {
+      "id": "react-rerender",
+      "category": "debugging",
+      "prompt": "React 컴포넌트가 props 안 바뀌었는데 부모 state 업데이트마다 리렌더되는 이유가 뭐야? 객체를 prop으로 넘기고 있어."
+    },
+    {
+      "id": "auth-middleware-fix",
+      "category": "bugfix",
+      "prompt": "Express 인증 미들웨어가 만료된 JWT 토큰을 통과시키고 있어. Date.now()로 토큰 exp 필드 비교하는 방식인데 뭐가 잘못된 거고 어떻게 고쳐?"
+    },
+    {
+      "id": "postgres-pool",
+      "category": "setup",
+      "prompt": "Node.js에서 PostgreSQL 커넥션 풀 설정하려면 어떻게 해? 타임아웃이랑 에러 처리 설정 포함해서."
+    },
+    {
+      "id": "git-rebase-merge",
+      "category": "explanation",
+      "prompt": "git rebase와 git merge 차이 설명해줘. 각각 언제 쓰는 게 좋고 트레이드오프가 뭐야?"
+    },
+    {
+      "id": "async-refactor",
+      "category": "refactor",
+      "prompt": "이 콜백 기반 Node.js 함수를 async/await으로 리팩터링해줘:\n\nfunction getUser(id, callback) {\n  db.query('SELECT * FROM users WHERE id = ?', [id], function(err, rows) {\n    if (err) return callback(err);\n    if (!rows.length) return callback(new Error('Not found'));\n    callback(null, rows[0]);\n  });\n}"
+    },
+    {
+      "id": "microservices-monolith",
+      "category": "architecture",
+      "prompt": "모놀리식 Django 앱이 느려지고 있어. 팀에서 마이크로서비스 전환 논의 중인데, 모놀리스 분리 전에 고려해야 할 핵심 요소들이 뭐야?"
+    },
+    {
+      "id": "pr-security-review",
+      "category": "code-review",
+      "prompt": "이 Express 라우트 핸들러에 보안 문제 있는지 리뷰해줘:\n\napp.get('/api/users/:id', (req, res) => {\n  const query = `SELECT * FROM users WHERE id = ${req.params.id}`;\n  db.query(query).then(user => res.json(user));\n});"
+    },
+    {
+      "id": "docker-multi-stage",
+      "category": "devops",
+      "prompt": "Node.js TypeScript 앱용 멀티스테이지 Dockerfile 작성해줘. 최종 이미지 크기 최소화하고, npm 사용하고, TypeScript 컴파일 후 실행해야 해."
+    },
+    {
+      "id": "race-condition-debug",
+      "category": "debugging",
+      "prompt": "Node.js API 엔드포인트에서 PostgreSQL 카운터 증가시키는데 동시 요청 시 같은 값 반환하는 경우가 있어. 이 레이스 컨디션 어떻게 고쳐?"
+    },
+    {
+      "id": "error-boundary",
+      "category": "implementation",
+      "prompt": "React 에러 바운더리 컴포넌트 구현해줘. 렌더 에러 캐치하고, 재시도 버튼 포함한 폴백 UI 보여주고, 에러 상세 로깅해야 해."
+    }
+  ]
+}

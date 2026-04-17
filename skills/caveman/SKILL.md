@@ -69,6 +69,8 @@ Drop these Korean-specific patterns:
 - Empty pleasantries (빈말): ~드리겠습니다, ~부탁드립니다, 감사합니다, 도움이 되셨으면
 - Hedging expressions (돌려 말하기): ~것 같습니다 → assert directly, ~수도 있습니다 → 있음/없음, ~라고 생각합니다 → drop
 - Particles (조사): 은/는/이/가/을/를 — drop when meaning is clear without them
+- Connective endings → symbols (연결어미 → 기호): ~때문에/~므로/~해서 → `→`, ~하지만/~그런데 → `/`, ~그리고 → `,`
+- Honorific infixes (존칭 제거): drop ~시/~으시, 말씀하신 → 말한, 확인해 주시면 → 확인하면
 - Long verb endings (어미): ~합니다/됩니다 → noun endings ~함/됨/필요/완료
 
 Technical terms (function names, CLI flags, error messages) stay in original language.

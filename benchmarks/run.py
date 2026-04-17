@@ -22,27 +22,39 @@ if _env_file.exists():
             key, _, value = line.partition("=")
             os.environ.setdefault(key.strip(), value.strip())
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"
 SCRIPT_DIR = Path(__file__).parent
 REPO_DIR = SCRIPT_DIR.parent
-PROMPTS_PATH = SCRIPT_DIR / "prompts.json"
 SKILL_PATH = REPO_DIR / "skills" / "caveman" / "SKILL.md"
 README_PATH = REPO_DIR / "README.md"
 RESULTS_DIR = SCRIPT_DIR / "results"
 
-NORMAL_SYSTEM = "You are a helpful assistant."
+LANG_CONFIG = {
+    "en": {
+        "prompts": SCRIPT_DIR / "prompts.json",
+        "normal_system": "You are a helpful assistant.",
+        "caveman_system_prefix": "",
+    },
+    "ko": {
+        "prompts": SCRIPT_DIR / "prompts_ko.json",
+        "normal_system": "You are a helpful assistant. Respond in Korean.",
+        "caveman_system_prefix": "Respond in korean-full mode.\n\n",
+    },
+}
 BENCHMARK_START = "<!-- BENCHMARK-TABLE-START -->"
 BENCHMARK_END = "<!-- BENCHMARK-TABLE-END -->"
 
 
-def load_prompts():
-    with open(PROMPTS_PATH) as f:
+def load_prompts(lang="en"):
+    prompts_path = LANG_CONFIG[lang]["prompts"]
+    with open(prompts_path) as f:
         data = json.load(f)
     return data["prompts"]
 
 
-def load_caveman_system():
-    return SKILL_PATH.read_text()
+def load_caveman_system(lang="en"):
+    prefix = LANG_CONFIG[lang]["caveman_system_prefix"]
+    return prefix + SKILL_PATH.read_text()
 
 
 def sha256_file(path):
@@ -75,7 +87,8 @@ def call_api(client, model, system, prompt, max_retries=3):
                 raise
 
 
-def run_benchmarks(client, model, prompts, caveman_system, trials):
+def run_benchmarks(client, model, prompts, caveman_system, trials, lang="en"):
+    normal_system = LANG_CONFIG[lang]["normal_system"]
     results = []
     total = len(prompts)
 
@@ -90,7 +103,7 @@ def run_benchmarks(client, model, prompts, caveman_system, trials):
             "caveman": [],
         }
 
-        for mode, system in [("normal", NORMAL_SYSTEM), ("caveman", caveman_system)]:
+        for mode, system in [("normal", normal_system), ("caveman", caveman_system)]:
             for t in range(1, trials + 1):
                 print(
                     f"  [{i}/{total}] {pid} | {mode} | trial {t}/{trials}",
@@ -242,15 +255,16 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Print config, no API calls")
     parser.add_argument("--update-readme", action="store_true", help="Update README.md benchmark table")
     parser.add_argument("--model", default="claude-sonnet-4-20250514", help="Model to use")
+    parser.add_argument("--lang", default="en", choices=list(LANG_CONFIG.keys()), help="Language for prompts (default: en)")
     args = parser.parse_args()
 
-    prompts = load_prompts()
+    prompts = load_prompts(args.lang)
 
     if args.dry_run:
         dry_run(prompts, args.model, args.trials)
         return
 
-    caveman_system = load_caveman_system()
+    caveman_system = load_caveman_system(args.lang)
     skill_hash = sha256_file(SKILL_PATH)
 
     client = anthropic.Anthropic()
@@ -259,7 +273,7 @@ def main():
     print(f"Model: {args.model}", file=sys.stderr)
     print(file=sys.stderr)
 
-    results = run_benchmarks(client, args.model, prompts, caveman_system, args.trials)
+    results = run_benchmarks(client, args.model, prompts, caveman_system, args.trials, args.lang)
     rows, summary = compute_stats(results)
     table_md = format_table(rows, summary)
 
